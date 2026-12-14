@@ -2,7 +2,7 @@
 
 <img src="./images/prompt.png">
 
-> Requires **Python 3.11+** (needed by the current LangChain / ChromaDB packages).
+> Requires **Python 3.11+** (needed by the current LangChain packages).
 
 ### Create a Virtual Environment
 
@@ -24,7 +24,7 @@ pip install -r requirements.txt
 
 ## Setup Chatbot using markdown file.
 
-Create the Chroma DB.
+Create the vector store (saved to `vector_store.json`).
 
 ```bash
 python3 setup.py

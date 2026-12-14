@@ -1,8 +1,9 @@
+import math
 import os
 from dotenv import load_dotenv
 import argparse
 from dataclasses import dataclass
-from langchain_chroma import Chroma
+from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
@@ -11,7 +12,7 @@ load_dotenv()
 
 os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY")
 
-CHROMA_PATH = os.getenv("CHROMA_PATH")
+VECTOR_STORE_PATH = os.getenv("VECTOR_STORE_PATH", "vector_store.json")
 
 class TextColor:
     YELLOW = '\033[93m'
@@ -38,11 +39,14 @@ def main():
     query_text = args.query_text
 
     # Prepare the DB.
-    embedding_function = OpenAIEmbeddings(openai_api_key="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")
-    db = Chroma(persist_directory=CHROMA_PATH, embedding_function=embedding_function)
+    embedding_function = OpenAIEmbeddings()
+    db = InMemoryVectorStore.load(VECTOR_STORE_PATH, embedding_function)
 
     # Search the DB.
-    results = db.similarity_search_with_relevance_scores(query_text, k=3)
+    results = db.similarity_search_with_score(query_text, k=3)
+    # Convert cosine similarity to the relevance score ChromaDB used
+    # (1 - squared L2 distance / sqrt(2)), so the 0.7 threshold is unchanged.
+    results = [(doc, 1 - math.sqrt(2) * (1 - score)) for doc, score in results]
     if len(results) == 0 or results[0][1] < 0.7:
         print(f"Unable to find matching results.")
         return

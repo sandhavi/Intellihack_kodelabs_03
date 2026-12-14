@@ -1,18 +1,17 @@
 # This test will be used for setup.py
 import os
-import shutil
 from dotenv import load_dotenv
 from langchain_community.document_loaders import DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
-from langchain_chroma import Chroma
+from langchain_core.vectorstores import InMemoryVectorStore
 
 load_dotenv()
 
 os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY")
 
-CHROMA_PATH = os.getenv("CHROMA_PATH")
+VECTOR_STORE_PATH = os.getenv("VECTOR_STORE_PATH", "vector_store.json")
 DATA_PATH = os.getenv("DATA_PATH")
 
 def main():
@@ -22,7 +21,7 @@ def main():
 def generate_data_store():
     documents = load_documents()
     chunks = split_text(documents)
-    save_to_chroma(chunks)
+    save_to_vector_store(chunks)
 
 
 def load_documents():
@@ -43,16 +42,12 @@ def split_text(documents: list[Document]):
 
     return chunks
 
-def save_to_chroma(chunks: list[Document]):
-    # Clear out the database first.
-    if os.path.exists(CHROMA_PATH):
-        shutil.rmtree(CHROMA_PATH)
-
-    # Create a new DB from the documents (persisted to disk automatically).
-    db = Chroma.from_documents(
-        chunks, OpenAIEmbeddings(), persist_directory=CHROMA_PATH
-    )
-    print(f"Saved {len(chunks)} chunks to {CHROMA_PATH}.")
+def save_to_vector_store(chunks: list[Document]):
+    # Create a new store from the documents and save it to disk,
+    # replacing any previous one.
+    db = InMemoryVectorStore.from_documents(chunks, OpenAIEmbeddings())
+    db.dump(VECTOR_STORE_PATH)
+    print(f"Saved {len(chunks)} chunks to {VECTOR_STORE_PATH}.")
 
 
 if __name__ == "__main__":
