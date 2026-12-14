@@ -6,3 +6,5 @@ chroma_*
 chroma
 .env
 *.pyc
+# Ignore generated vector store
+vector_store.json

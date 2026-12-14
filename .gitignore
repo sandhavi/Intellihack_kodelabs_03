@@ -6,3 +6,4 @@ chroma_*
 chroma
 .env
 *.pyc
+vector_store.json
