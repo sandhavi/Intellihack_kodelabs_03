@@ -2,10 +2,10 @@ import os
 from dotenv import load_dotenv
 import argparse
 from dataclasses import dataclass
-from langchain.vectorstores.chroma import Chroma
+from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 load_dotenv()
 
@@ -52,7 +52,7 @@ def main():
     prompt = prompt_template.format(context=context_text, question=query_text)
 
     model = ChatOpenAI()
-    response_text = model.predict(prompt)
+    response_text = model.invoke(prompt).content
 
     sources = [doc.metadata.get("source", None) for doc, _score in results]
     formatted_response = f"{TextColor.YELLOW}{TextColor.BOLD}Response{TextColor.ENDC}:" \

@@ -2,6 +2,8 @@
 
 <img src="./images/prompt.png">
 
+> Requires **Python 3.11+** (needed by the current LangChain / ChromaDB packages).
+
 ### Create a Virtual Environment
 
 ```bash
